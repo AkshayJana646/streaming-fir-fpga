@@ -1,0 +1,19 @@
+FIR Filter - Resource Utilization Report
+==========================================
+Design:  fir_filter (N = 8)
+Device:  xc7z020clg484-1 (Zynq-7020)
+Date:    2026-08-11
+
+Resource               Used      Available    Utilization
+------------------------------------------------------------
+Slice LUTs                29         53200          0.05%
+Slice Registers (FF)      81        106400          0.08%
+DSP48E1                    6           220          2.73%
+Block RAM (36Kb)            0           140          0.00%
+
+Notes
+-----
+The 8-tap Hann window has zero-valued edge coefficients
+(taps[0] and taps[7] = 0), so Vivado optimized away the
+corresponding multiplies: 6 DSP48E1 slices are used instead
+of 8.
