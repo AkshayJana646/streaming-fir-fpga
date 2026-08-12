@@ -85,52 +85,7 @@ diverge.
 - **SystemVerilog** — RTL and self-checking testbench
 - **Vivado** — behavioral simulation, synthesis, implementation, timing/utilization reporting
 
-No MATLAB.
 
-## Simulation Setup After Cloning
-
-`rtl/fir_filter.sv` (`COEFF_FILE`) and `tb/fir_filter_tb.sv` (`COEFF_FILE`,
-`INPUT_FILE`, `EXPECTED_FILE`) reference the `.mem`/`.txt` data files as paths
-relative to the project root (e.g. `"rtl/coeffs_32.mem"`, `"sim/input_32.txt"`).
-`$readmemh` and `$fopen` resolve these against the simulator's **current
-working directory at elaboration/runtime — not the location of the `.sv`
-file that contains them.**
-
-That distinction matters because Vivado's default project-mode behavioral
-simulation does not run from the project root: it runs from a generated,
-version-dependent directory several levels deep
-(`vivado/fir_filter/fir_filter.sim/sim_1/behav/xsim/`). A relative path that
-assumes the working directory *is* the project root will fail to resolve
-there unless you either:
-
-1. **Point Vivado's simulation working directory at the project root** —
-   in the GUI: Simulation Settings → set the "Compiled library location" /
-   launch directory, or run simulation via a Tcl/batch script that `cd`s to
-   the project root before invoking `xvlog`/`xelab`/`xsim`. Relative paths
-   then resolve exactly as written, with zero extra source management. The
-   tradeoff is that it's environment configuration living outside the repo —
-   easy to forget, and it can silently break again if a future Vivado version
-   changes its default simulation directory layout.
-
-2. **(Recommended for a shared repo) Add the `.mem`/`.txt` files as Vivado
-   project sources and switch to bare filenames** (`"coeffs_32.mem"`,
-   `"input_32.txt"`, `"expected_32.txt"`). In the GUI: Add Sources → Add or
-   Create Simulation Sources (for the `.txt` vectors) and Add or Create
-   Design Sources (for the `.mem` coefficient files, since `fir_filter.sv`
-   needs them for synthesis too) → check "Copy sources into project". Vivado
-   then places a copy of each file alongside the compiled design in whatever
-   directory it actually runs from, for both simulation and synthesis, so
-   the working directory never matters. This is the standard Xilinx-recommended
-   pattern for `$readmemh` init files and is the most robust choice for a repo
-   that will be cloned and opened by other people or newer Vivado versions.
-   The cost is a one-time manual "Add Sources" step after cloning, and
-   remembering to re-add/refresh a file if `gen_coeffs.py` or `gen_vectors.py`
-   regenerates it with different content.
-
-If you regenerate coefficients or vectors (step 1–2 below) after already
-using option 2, re-run "Add Sources" (or Vivado's "Refresh Hierarchy") so the
-project's copies pick up the new content — Vivado does not watch the
-original files for changes.
 
 ## How to Reproduce
 
